@@ -1,19 +1,20 @@
 # Fishing Simulator by SFG
 
-A browser-playable fishing game prototype inspired by classic console fishing simulators, with a modern visual direction.
+A playable early 3D fishing prototype inspired by classic console fishing games, with an Indonesian river setting.
 
 ## Run
-Open `index.html` in a modern browser. No build tools or dependencies are required.
+Open `index.html` in a modern browser with internet access. Three.js is loaded from jsDelivr, so the browser needs to be online.
 
 ## Current prototype
+- Real-time 3D river scene with water movement, forest banks, dock, angler, fishing rod, line and bobber.
 - Hold **CAST** to build casting power, then release.
 - Wait for a bite and press **STRIKE!**
-- Hold **REEL** to bring in the fish. Keep an eye on line tension.
+- Hold **REEL** to bring in the fish while monitoring line tension.
 - Catch fish to earn money.
 
-## Planned development
-- Indonesian fishing locations and species (gabus, toman, hampala, lele, baung).
-- Better 3D environments, water, fish models, and character animation.
-- Rod/reel/line upgrades, tackle shop, collection, and Android packaging.
+## Next milestones
+- Detailed Indonesian fish models and distinct behaviors.
+- Better character, rod and reel animations, camera polish and environment assets.
+- Fishing spots, tackle shop, equipment upgrades, fish collection and Android packaging.
 
-This is an early 2D gameplay prototype, not the final HD 3D game.
+This is an early 3D gameplay prototype, not the final HD game.
