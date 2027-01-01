@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#102b35"><title>Fishing Simulator by SFG</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b2029;color:#eef8f5;font:16px system-ui,sans-serif;display:grid;min-height:100vh;place-items:center}.game{width:min(100vw,900px);padding:12px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.brand{font-weight:900;letter-spacing:1px}.brand small{display:block;color:#72d8c3;font-size:11px;letter-spacing:4px}canvas{display:block;width:100%;aspect-ratio:16/10;border:1px solid #4c7d7d;border-radius:14px;background:#5c9d9a;touch-action:none}.hud{display:flex;justify-content:space-between;gap:8px;margin:9px 2px;color:#bde5dc;font-size:13px}.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}button{border:0;border-radius:12px;padding:15px 8px;font-weight:800;color:#08252b;background:#7be0c4;font-size:15px;touch-action:manipulation}button:disabled{opacity:.35}#message{text-align:center;min-height:24px;margin:10px 0;color:#fff2b4;font-weight:700}.hint{text-align:center;color:#86aaa9;font-size:12px}
+</style></head>
+<body><main class="game"><header class="top"><div class="brand">FISHING SIMULATOR<small>BY SFG</small></div><div id="money">Rp 0</div></header>
+<canvas id="scene" width="960" height="600" aria-label="Pemandangan memancing di sungai"></canvas>
+<div class="hud"><span id="spot">SUNGAI TROPIS</span><span id="stats">Ikan: 0</span><span id="status">Siap memancing</span></div>
+<div id="message">Tahan CAST untuk mengatur tenaga lemparan.</div>
+<div class="controls"><button id="cast">CAST</button><button id="strike" disabled>STRIKE!</button><button id="reel" disabled>REEL</button></div>
+<p class="hint">Tahan CAST lalu lepaskan. Saat pelampung bergerak, tekan STRIKE, lalu tahan REEL.</p></main>
+<script>
+const c=document.querySelector('#scene'),x=c.getContext('2d'),$=id=>document.getElementById(id);
+let phase='ready',power=0,holding=false,tension=25,money=0,caught=0,fish='';let biteTimer=0,fishX=700,fishY=400,frame=0;
+function draw(){frame++;let g=x.createLinearGradient(0,0,0,600);g.addColorStop(0,'#a8d7c3');g.addColorStop(.45,'#75b7a8');g.addColorStop(.46,'#327f83');g.addColorStop(1,'#15505d');x.fillStyle=g;x.fillRect(0,0,960,600);
+ // distant hills and trees
+ x.fillStyle='#426e61';x.beginPath();x.moveTo(0,270);for(let i=0;i<=960;i+=80)x.lineTo(i,205+Math.sin(i*.012)*45);x.lineTo(960,330);x.lineTo(0,330);x.fill();
+ for(let i=0;i<18;i++){let xx=i*58-10,yy=255+Math.sin(i*2)*17;x.fillStyle='#244f49';x.beginPath();x.moveTo(xx,yy-80);x.lineTo(xx-38,yy+10);x.lineTo(xx+38,yy+10);x.fill();x.fillRect(xx-5,yy,10,38)}
+ // water glints
+ for(let i=0;i<34;i++){let xx=(i*97+frame*1.4)%960,yy=350+(i*43)%230;x.strokeStyle='rgba(181,235,217,.25)';x.lineWidth=3;x.beginPath();x.moveTo(xx,yy);x.quadraticCurveTo(xx+25,yy-5,xx+52,yy);x.stroke()}
+ // angler
+ x.fillStyle='#193e46';x.beginPath();x.arc(180,330,27,0,7);x.fill();x.fillRect(154,360,53,105);x.strokeStyle='#d7eee3';x.lineWidth=9;x.beginPath();x.moveTo(178,385);x.lineTo(248,430);x.stroke();x.strokeStyle='#533d2a';x.lineWidth=5;x.beginPath();x.moveTo(198,378);x.lineTo(590,155);x.stroke();
+ // line and float
+ let end=phase==='ready'?330:Math.min(790,420+power*3);x.strokeStyle='#e8f7ee';x.lineWidth=2;x.beginPath();x.moveTo(590,155);x.lineTo(end,390);x.stroke();x.fillStyle='#ff725f';x.beginPath();x.arc(end,390+(phase==='bite'?Math.sin(frame*.8)*9:0),8,0,7);x.fill();
+ if(phase==='fight'||phase==='bite'){x.fillStyle='rgba(255,231,155,.55)';x.beginPath();x.ellipse(fishX,fishY,48,15,Math.sin(frame*.04),0,7);x.fill();x.fillStyle='#d7a85f';x.beginPath();x.ellipse(fishX,fishY,34,12,0,0,7);x.fill();x.fillStyle='#172e37';x.beginPath();x.arc(fishX+18,fishY-2,3,0,7);x.fill()}
+ if(phase==='ready'&&holding){x.fillStyle='#092c35';x.fillRect(300,30,360,16);x.fillStyle='#f5c65f';x.fillRect(300,30,power*3.6,16)}
+ requestAnimationFrame(draw)}
+function msg(t){$('message').textContent=t}
+$('cast').addEventListener('pointerdown',e=>{if(phase!=='ready')return;holding=true;power=0;$('cast').setPointerCapture(e.pointerId)});
+$('cast').addEventListener('pointerup',()=>{if(!holding)return;holding=false;phase='waiting';$('strike').disabled=false;msg('Umpan sudah dilempar! Tunggu ikan menyambar.');biteTimer=150+Math.random()*180});
+function tick(){if(holding)power=Math.min(100,power+1.1);if(phase==='waiting'&&--biteTimer<=0){phase='bite';$('strike').disabled=false;msg('PELAMPUNG BERGERAK! STRIKE SEKARANG!')}if(phase==='fight'){fishX+=Math.sin(frame*.09)*5;fishY+=Math.cos(frame*.07)*2;tension+=Math.sin(frame*.12)*3;if(tension>90){phase='ready';$('reel').disabled=true;$('strike').disabled=true;msg('Senar putus! Coba lagi.')}else if(tension<12)tension=12}if(phase==='fight')$('status').textContent='Tegangan '+Math.round(tension)+'%';else $('status').textContent=phase==='waiting'?'Menunggu sambaran':phase==='bite'?'Ada sambaran!':'Siap memancing';requestAnimationFrame(tick)}
+$('strike').onclick=()=>{if(phase!=='bite')return;phase='fight';$('strike').disabled=true;$('reel').disabled=false;fish=['Gabus','Hampala','Lele','Baung','Toman'][Math.floor(Math.random()*5)];tension=45;msg('Kena! Tahan REEL, jaga tegangan senar.')};
+$('reel').addEventListener('pointerdown',()=>{if(phase!=='fight')return;let timer=setInterval(()=>{if(phase!=='fight'){clearInterval(timer);return}tension+=Math.random()*5+2;if(tension>90){clearInterval(timer);phase='ready';$('reel').disabled=true;msg('Senar putus!')}else if(tension<75&&Math.random()>.72){clearInterval(timer);caught++;money+=Math.floor(25000+Math.random()*90000);phase='ready';$('reel').disabled=true;$('strike').disabled=true;$('stats').textContent='Ikan: '+caught;$('money').textContent='Rp '+money.toLocaleString('id-ID');msg('Berhasil mendapatkan '+fish+'!')}} ,180);$('reel').onpointerup=()=>clearInterval(timer);$('reel').onpointerleave=()=>clearInterval(timer)});
+requestAnimationFrame(draw);requestAnimationFrame(tick);
+</script></body></html>
