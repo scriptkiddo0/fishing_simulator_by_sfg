@@ -4,35 +4,61 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#102b35"><title>Fishing Simulator by SFG</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b2029;color:#eef8f5;font:16px system-ui,sans-serif;display:grid;min-height:100vh;place-items:center}.game{width:min(100vw,900px);padding:12px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.brand{font-weight:900;letter-spacing:1px}.brand small{display:block;color:#72d8c3;font-size:11px;letter-spacing:4px}canvas{display:block;width:100%;aspect-ratio:16/10;border:1px solid #4c7d7d;border-radius:14px;background:#5c9d9a;touch-action:none}.hud{display:flex;justify-content:space-between;gap:8px;margin:9px 2px;color:#bde5dc;font-size:13px}.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}button{border:0;border-radius:12px;padding:15px 8px;font-weight:800;color:#08252b;background:#7be0c4;font-size:15px;touch-action:manipulation}button:disabled{opacity:.35}#message{text-align:center;min-height:24px;margin:10px 0;color:#fff2b4;font-weight:700}.hint{text-align:center;color:#86aaa9;font-size:12px}
+*{box-sizing:border-box}body{margin:0;background:#071b23;color:#edf8f4;font:15px system-ui,sans-serif;min-height:100vh;display:grid;place-items:center}.app{width:min(100%,1040px);padding:12px}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.logo{font-weight:950;letter-spacing:1.5px;font-size:18px}.logo small{display:block;color:#75dfc4;font-size:10px;letter-spacing:5px}.wallet{font-weight:800;color:#f7d98a}#viewport{height:clamp(300px,58vw,590px);position:relative;overflow:hidden;border:1px solid #376a69;border-radius:16px;background:linear-gradient(#9bcfc7,#477f7d);touch-action:pan-y}#viewport canvas{width:100%;height:100%;display:block}.overlay{position:absolute;inset:12px 14px auto;display:flex;justify-content:space-between;pointer-events:none;color:#effff9;text-shadow:0 2px 4px #183c3a;font-size:12px;font-weight:800}.hud{display:flex;justify-content:space-between;gap:8px;padding:10px 3px;color:#a9d9ce;font-size:12px}.bar{height:7px;background:#23434a;border-radius:8px;overflow:hidden;margin:0 2px 9px}.bar i{display:block;height:100%;width:0;background:#f3c56d;transition:width .08s}.message{text-align:center;min-height:26px;padding:8px 0;color:#ffe6a6;font-weight:750}.buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}button{border:0;border-radius:12px;padding:15px 5px;background:#79dfc2;color:#092c32;font-weight:900;font-size:15px;touch-action:manipulation}button:disabled{opacity:.32}#strike{background:#f2bd67}#reel{background:#9cc9f4}.hint{text-align:center;color:#719a98;font-size:11px;margin:10px 0 0}@media(min-width:700px){.app{padding:18px}.buttons button{padding:17px}}
 </style></head>
-<body><main class="game"><header class="top"><div class="brand">FISHING SIMULATOR<small>BY SFG</small></div><div id="money">Rp 0</div></header>
-<canvas id="scene" width="960" height="600" aria-label="Pemandangan memancing di sungai"></canvas>
-<div class="hud"><span id="spot">SUNGAI TROPIS</span><span id="stats">Ikan: 0</span><span id="status">Siap memancing</span></div>
-<div id="message">Tahan CAST untuk mengatur tenaga lemparan.</div>
-<div class="controls"><button id="cast">CAST</button><button id="strike" disabled>STRIKE!</button><button id="reel" disabled>REEL</button></div>
-<p class="hint">Tahan CAST lalu lepaskan. Saat pelampung bergerak, tekan STRIKE, lalu tahan REEL.</p></main>
-<script>
-const c=document.querySelector('#scene'),x=c.getContext('2d'),$=id=>document.getElementById(id);
-let phase='ready',power=0,holding=false,tension=25,money=0,caught=0,fish='';let biteTimer=0,fishX=700,fishY=400,frame=0;
-function draw(){frame++;let g=x.createLinearGradient(0,0,0,600);g.addColorStop(0,'#a8d7c3');g.addColorStop(.45,'#75b7a8');g.addColorStop(.46,'#327f83');g.addColorStop(1,'#15505d');x.fillStyle=g;x.fillRect(0,0,960,600);
- // distant hills and trees
- x.fillStyle='#426e61';x.beginPath();x.moveTo(0,270);for(let i=0;i<=960;i+=80)x.lineTo(i,205+Math.sin(i*.012)*45);x.lineTo(960,330);x.lineTo(0,330);x.fill();
- for(let i=0;i<18;i++){let xx=i*58-10,yy=255+Math.sin(i*2)*17;x.fillStyle='#244f49';x.beginPath();x.moveTo(xx,yy-80);x.lineTo(xx-38,yy+10);x.lineTo(xx+38,yy+10);x.fill();x.fillRect(xx-5,yy,10,38)}
- // water glints
- for(let i=0;i<34;i++){let xx=(i*97+frame*1.4)%960,yy=350+(i*43)%230;x.strokeStyle='rgba(181,235,217,.25)';x.lineWidth=3;x.beginPath();x.moveTo(xx,yy);x.quadraticCurveTo(xx+25,yy-5,xx+52,yy);x.stroke()}
- // angler
- x.fillStyle='#193e46';x.beginPath();x.arc(180,330,27,0,7);x.fill();x.fillRect(154,360,53,105);x.strokeStyle='#d7eee3';x.lineWidth=9;x.beginPath();x.moveTo(178,385);x.lineTo(248,430);x.stroke();x.strokeStyle='#533d2a';x.lineWidth=5;x.beginPath();x.moveTo(198,378);x.lineTo(590,155);x.stroke();
- // line and float
- let end=phase==='ready'?330:Math.min(790,420+power*3);x.strokeStyle='#e8f7ee';x.lineWidth=2;x.beginPath();x.moveTo(590,155);x.lineTo(end,390);x.stroke();x.fillStyle='#ff725f';x.beginPath();x.arc(end,390+(phase==='bite'?Math.sin(frame*.8)*9:0),8,0,7);x.fill();
- if(phase==='fight'||phase==='bite'){x.fillStyle='rgba(255,231,155,.55)';x.beginPath();x.ellipse(fishX,fishY,48,15,Math.sin(frame*.04),0,7);x.fill();x.fillStyle='#d7a85f';x.beginPath();x.ellipse(fishX,fishY,34,12,0,0,7);x.fill();x.fillStyle='#172e37';x.beginPath();x.arc(fishX+18,fishY-2,3,0,7);x.fill()}
- if(phase==='ready'&&holding){x.fillStyle='#092c35';x.fillRect(300,30,360,16);x.fillStyle='#f5c65f';x.fillRect(300,30,power*3.6,16)}
- requestAnimationFrame(draw)}
-function msg(t){$('message').textContent=t}
-$('cast').addEventListener('pointerdown',e=>{if(phase!=='ready')return;holding=true;power=0;$('cast').setPointerCapture(e.pointerId)});
-$('cast').addEventListener('pointerup',()=>{if(!holding)return;holding=false;phase='waiting';$('strike').disabled=false;msg('Umpan sudah dilempar! Tunggu ikan menyambar.');biteTimer=150+Math.random()*180});
-function tick(){if(holding)power=Math.min(100,power+1.1);if(phase==='waiting'&&--biteTimer<=0){phase='bite';$('strike').disabled=false;msg('PELAMPUNG BERGERAK! STRIKE SEKARANG!')}if(phase==='fight'){fishX+=Math.sin(frame*.09)*5;fishY+=Math.cos(frame*.07)*2;tension+=Math.sin(frame*.12)*3;if(tension>90){phase='ready';$('reel').disabled=true;$('strike').disabled=true;msg('Senar putus! Coba lagi.')}else if(tension<12)tension=12}if(phase==='fight')$('status').textContent='Tegangan '+Math.round(tension)+'%';else $('status').textContent=phase==='waiting'?'Menunggu sambaran':phase==='bite'?'Ada sambaran!':'Siap memancing';requestAnimationFrame(tick)}
-$('strike').onclick=()=>{if(phase!=='bite')return;phase='fight';$('strike').disabled=true;$('reel').disabled=false;fish=['Gabus','Hampala','Lele','Baung','Toman'][Math.floor(Math.random()*5)];tension=45;msg('Kena! Tahan REEL, jaga tegangan senar.')};
-$('reel').addEventListener('pointerdown',()=>{if(phase!=='fight')return;let timer=setInterval(()=>{if(phase!=='fight'){clearInterval(timer);return}tension+=Math.random()*5+2;if(tension>90){clearInterval(timer);phase='ready';$('reel').disabled=true;msg('Senar putus!')}else if(tension<75&&Math.random()>.72){clearInterval(timer);caught++;money+=Math.floor(25000+Math.random()*90000);phase='ready';$('reel').disabled=true;$('strike').disabled=true;$('stats').textContent='Ikan: '+caught;$('money').textContent='Rp '+money.toLocaleString('id-ID');msg('Berhasil mendapatkan '+fish+'!')}} ,180);$('reel').onpointerup=()=>clearInterval(timer);$('reel').onpointerleave=()=>clearInterval(timer)});
-requestAnimationFrame(draw);requestAnimationFrame(tick);
+<body><main class="app">
+<header class="head"><div class="logo">FISHING SIMULATOR<small>BY SFG</small></div><div class="wallet" id="money">Rp 0</div></header>
+<section id="viewport"><div class="overlay"><span>SPOT 01 · SUNGAI TROPIS</span><span id="weather">CERAH · 28°C</span></div></section>
+<div class="hud"><span id="fishcount">IKAN: 0</span><span id="state">SIAP MEMANCING</span><span id="species">TARGET: BEBAS</span></div>
+<div class="bar"><i id="meter"></i></div><div class="message" id="message">Tahan CAST untuk mengatur tenaga lemparan.</div>
+<div class="buttons"><button id="cast">CAST</button><button id="strike" disabled>STRIKE!</button><button id="reel" disabled>REEL</button></div>
+<p class="hint">Prototype 3D awal · Tahan CAST lalu lepaskan. Strike saat pelampung bergerak. Tahan REEL untuk menarik ikan.</p>
+</main>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const el=id=>document.getElementById(id),view=el('viewport');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bcac4);scene.fog=new THREE.Fog(0x9bcac4,38,105);
+const camera=new THREE.PerspectiveCamera(52,1,.1,180);camera.position.set(0,5.5,13);camera.lookAt(0,2,-9);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;view.appendChild(renderer.domElement);
+function resize(){let w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(view);resize();
+scene.add(new THREE.HemisphereLight(0xd9f6ed,0x36544a,2));
+const sun=new THREE.DirectionalLight(0xffe6bb,3.1);sun.position.set(-12,22,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
+const mat=(color,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0x526d4c));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
+const waterMat=new THREE.MeshStandardMaterial({color:0x287f86,roughness:.24,metalness:.12,transparent:true,opacity:.94});
+const water=new THREE.Mesh(new THREE.PlaneGeometry(100,90,90,80),waterMat);water.rotation.x=-Math.PI/2;water.position.set(0,.03,-23);scene.add(water);
+const waterPos=water.geometry.attributes.position;const waterBase=waterPos.array.slice();
+const bankMat=mat(0x6e875d);for(let side of [-1,1]){const bank=new THREE.Mesh(new THREE.BoxGeometry(13,1.4,72),bankMat);bank.position.set(side*10,.35,-23);scene.add(bank)}
+function tree(x,z,s=1){const group=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16*s,.25*s,2.2*s,7),mat(0x604b35));trunk.position.y=1.1*s;group.add(trunk);for(let i=0;i<3;i++){const cone=new THREE.Mesh(new THREE.ConeGeometry((1.45-i*.22)*s,2.6*s,7),mat(i%2?0x285647:0x315f4b));cone.position.y=(2.4+i*1.1)*s;cone.castShadow=true;group.add(cone)}group.position.set(x,0,z);scene.add(group)}
+for(let i=0;i<36;i++){let z=-58+(i%12)*5.2,x=(i<18?-1:1)*(8+Math.random()*5);tree(x,z,.8+Math.random()*.65)}
+// distant hills
+for(let i=0;i<7;i++){const hill=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),mat(i%2?0x688b75:0x769986));hill.scale.set(8+Math.random()*5,4+Math.random()*3,3);hill.position.set(-24+i*8,2,-65-Math.random()*5);scene.add(hill)}
+// dock and angler
+const dock=new THREE.Mesh(new THREE.BoxGeometry(4.8,.35,5.5),mat(0x795b3c));dock.position.set(0,.22,4);dock.castShadow=true;scene.add(dock);
+for(let i=0;i<6;i++){const plank=new THREE.Mesh(new THREE.BoxGeometry(.07,.38,5.5),mat(0x4d3828));plank.position.set(-2.2+i*.88,.25,4);scene.add(plank)}
+const person=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.95,5,10),mat(0x315b54));body.position.set(-.6,1.35,4.4);person.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.32,20,16),mat(0xb87950));head.position.set(-.6,2.2,4.4);person.add(head);const hat=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.12,20),mat(0xd5b36f));hat.position.set(-.6,2.48,4.4);person.add(hat);
+for(let s of [-1,1]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.13,.15,.85,10),mat(0x263c40));leg.position.set(-.6+s*.22,.55,4.4);person.add(leg)}scene.add(person);
+const rodMat=mat(0x382d25,.4);const rod=new THREE.Mesh(new THREE.CylinderGeometry(.045,.075,7,10),rodMat);rod.position.set(1.0,3.6,1.2);rod.rotation.z=-.45;rod.rotation.x=-.1;scene.add(rod);
+const lineMat=new THREE.LineBasicMaterial({color:0xeaffed});let lineGeo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(1.8,6.6,1),new THREE.Vector3(2,1,-10)]);const line=new THREE.Line(lineGeo,lineMat);scene.add(line);
+const bobber=new THREE.Group();const bobTop=new THREE.Mesh(new THREE.SphereGeometry(.14,16,12),mat(0xff654e,.35));bobTop.position.y=.12;const bobBottom=new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),mat(0xf4eee0));bobBottom.position.y=-.1;bobber.add(bobTop,bobBottom);scene.add(bobber);
+const fishGroup=new THREE.Group();const fishBody=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),mat(0xb58b4e,.35));fishBody.scale.set(.9,.32,.28);fishGroup.add(fishBody);const tail=new THREE.Mesh(new THREE.ConeGeometry(.35,.65,3),mat(0x8b633c));tail.rotation.z=Math.PI/2;tail.position.x=-1.05;fishGroup.add(tail);const fin=new THREE.Mesh(new THREE.ConeGeometry(.23,.55,3),mat(0x9b7041));fin.rotation.z=Math.PI;fin.position.y=.36;fishGroup.add(fin);const eye=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),mat(0x101c1c));eye.position.set(.68,.09,.24);fishGroup.add(eye);fishGroup.position.set(2,.6,-13);fishGroup.visible=false;scene.add(fishGroup);
+const ripples=[];for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.RingGeometry(.3,.36,40),new THREE.MeshBasicMaterial({color:0xb7eee2,transparent:true,opacity:.5,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.09;ring.visible=false;scene.add(ring);ripples.push(ring)}
+let phase='ready',power=0,holding=false,tension=28,money=0,caught=0,fishName='',bite=0,reelHeld=false,reelTick=0,elapsed=0;
+const species=['Gabus','Toman','Hampala','Lele','Baung'];function say(t){el('message').textContent=t}function ui(){el('money').textContent='Rp '+money.toLocaleString('id-ID');el('fishcount').textContent='IKAN: '+caught;el('state').textContent=phase==='fight'?'TEGANGAN '+Math.round(tension)+'%':phase==='waiting'?'MENUNGGU SAMBARAN':phase==='bite'?'ADA SAMBARAN!':'SIAP MEMANCING';el('species').textContent=fishName?'TARGET: '+fishName.toUpperCase():'TARGET: BEBAS';el('meter').style.width=(phase==='ready'?power:tension)+'%';el('meter').style.background=phase==='fight'?(tension>72?'#f06b58':'#80d9c0'):'#f2c66f'}
+function castDown(e){if(phase!=='ready')return;holding=true;power=0;el('cast').setPointerCapture(e.pointerId)}function castUp(){if(!holding)return;holding=false;phase='waiting';bite=2.8+Math.random()*4;el('strike').disabled=false;el('cast').disabled=true;say('Umpan mendarat. Perhatikan pelampung...');bobber.position.set((Math.random()-.5)*3,.22,-10-power*.15);bobber.visible=true;line.geometry.setFromPoints([new THREE.Vector3(1.8,6.6,1),new THREE.Vector3(bobber.position.x,.25,bobber.position.z)])}
+el('cast').addEventListener('pointerdown',castDown);el('cast').addEventListener('pointerup',castUp);el('cast').addEventListener('pointercancel',castUp);
+el('strike').onclick=()=>{if(phase!=='bite')return;phase='fight';fishName=species[Math.floor(Math.random()*species.length)];tension=42;fishGroup.visible=true;fishGroup.position.set(bobber.position.x,.6,bobber.position.z-2);el('strike').disabled=true;el('reel').disabled=false;say('KENA! Tahan REEL. Jangan biarkan tegangan terlalu tinggi.');ui()};
+function startReel(){if(phase!=='fight')return;reelHeld=true}function stopReel(){reelHeld=false}el('reel').addEventListener('pointerdown',startReel);el('reel').addEventListener('pointerup',stopReel);el('reel').addEventListener('pointerleave',stopReel);el('reel').addEventListener('pointercancel',stopReel);
+function reset(text){phase='ready';holding=false;reelHeld=false;fishGroup.visible=false;bobber.visible=false;ripples.forEach(r=>r.visible=false);el('cast').disabled=false;el('strike').disabled=true;el('reel').disabled=true;power=0;tension=28;fishName='';say(text);ui()}
+function win(){caught++;const prize={Gabus:65000,Toman:140000,Hampala:85000,Lele:35000,Baung:55000}[fishName]||40000;money+=prize;reset('Berhasil mendapatkan '+fishName+'! +Rp '+prize.toLocaleString('id-ID'))}
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;
+for(let i=0;i<waterPos.count;i++){let ix=i%91,iz=Math.floor(i/91),xx=waterBase[i*3],zz=waterBase[i*3+2];waterPos.array[i*3+1]=Math.sin(xx*.24+elapsed*1.6)*.055+Math.cos(zz*.31+elapsed)*.045}waterPos.needsUpdate=true;water.geometry.computeVertexNormals();
+ripples.forEach((r,i)=>{r.visible=phase==='waiting'||phase==='bite';r.position.x=bobber.position.x;r.position.z=bobber.position.z;r.scale.setScalar(1+((elapsed*.5+i*.28)%1)*2.5);r.material.opacity=.42-((elapsed*.5+i*.28)%1)*.35});
+if(holding){power=Math.min(100,power+dt*35);ui()}if(phase==='waiting'){bite-=dt;if(bite<=0){phase='bite';say('PELAMPUNG BERGERAK! TEKAN STRIKE!');bobber.position.y=.05;ui()}}
+if(phase==='bite'){bobber.position.y=.12+Math.sin(elapsed*12)*.12}
+if(phase==='fight'){fishGroup.position.x=bobber.position.x+Math.sin(elapsed*3)*1.2;fishGroup.position.z+=reelHeld?dt*1.2:Math.sin(elapsed*2)*dt*.2;fishGroup.rotation.y=Math.sin(elapsed*4)*.18;
+if(reelHeld){tension+=dt*(17+Math.random()*6);reelTick+=dt}else{tension-=dt*12}tension=Math.max(12,Math.min(100,tension));bobber.position.z=fishGroup.position.z+2;
+line.geometry.setFromPoints([new THREE.Vector3(1.8,6.6,1),new THREE.Vector3(bobber.position.x,.25,bobber.position.z)]);
+if(tension>=96)reset('Senar putus! Kurangi tarikan dan coba lagi.');else if(reelTick>5.5||fishGroup.position.z>2.5)win();ui()}
+renderer.render(scene,camera)}animate();ui();
 </script></body></html>
